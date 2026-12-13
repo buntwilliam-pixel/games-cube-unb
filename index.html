@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cube Yard – HTML5 Games</title>
+<meta name="claude:search" content="A browser games site where each game is a card with a name, cover image and description, played in a full-size player with fullscreen. An edit mode lets the owner paste HTML game code, upload a cover image, and export the finished site as one HTML file. Purple and pink look for desktop and mobile.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<style>
+:root{--bg:#f3f0ff;--card:#fff;--tx:#1a1440;--mut:#5f5a85;--ac:#6a3df0;--pk:#e8236f;--ln:#d9d2ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0a24;--card:#181238;--tx:#f2efff;--mut:#a29cd0;--ac:#9a7bff;--pk:#ff4d92;--ln:#2d2566}}
+:root[data-theme="dark"]{--bg:#0e0a24;--card:#181238;--tx:#f2efff;--mut:#a29cd0;--ac:#9a7bff;--pk:#ff4d92;--ln:#2d2566}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1,h2{font-family:"Lilita One",Impact,"Arial Black",sans-serif;font-weight:400;margin:0}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.logo{width:44px;height:44px;background:#ffd23f;border:4px solid var(--tx);border-radius:6px;transform:rotate(-8deg);flex:none}
+h1{font-size:2.6rem;line-height:1}
+.sub{color:var(--mut);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{display:block;width:100%;background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;overflow:hidden}
+.card:hover{border-color:var(--ac)}
+.card:focus-visible{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac)}
+.thumb{height:130px;width:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font:3rem "Lilita One",Impact,sans-serif;color:#fff}
+.cb{padding:12px 16px 16px}
+.cb h2{font-size:1.35rem}
+.cb p{margin:4px 0 0;color:var(--mut);font-size:.92rem;overflow-wrap:anywhere}
+.tools{display:flex;gap:8px;margin-top:8px}
+.empty{background:var(--card);border:2px dashed var(--ln);border-radius:14px;padding:24px;max-width:560px;color:var(--mut)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:600 .95rem system-ui,sans-serif;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--tx);border:2px solid var(--ln)}
+.btn.sm{padding:5px 12px;font-size:.85rem}
+.btn.del{color:var(--pk)}
+.btn:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.edbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:20px}
+.edbar span{color:var(--mut);font-size:.9rem;flex:1;min-width:200px}
+#stage{display:none}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.bar h2{font-size:1.6rem;flex:1;min-width:120px;overflow-wrap:anywhere}
+#frame{width:100%;border:2px solid var(--ln);border-radius:14px;background:#000;display:block;aspect-ratio:16/9;max-height:80vh}
+dialog{border:2px solid var(--ln);border-radius:16px;background:var(--card);color:var(--tx);width:min(620px,94vw);padding:20px;max-height:92vh}
+dialog::backdrop{background:rgba(10,6,30,.6)}
+dialog h2{font-size:1.5rem;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+input[type=text],textarea,select{width:100%;background:var(--bg);color:var(--tx);border:2px solid var(--ln);border-radius:10px;padding:8px 10px;font:inherit}
+textarea{font:.82rem/1.4 ui-monospace,Menlo,Consolas,monospace;height:170px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input[type=text]{flex:1;min-width:160px}
+.hint{color:var(--mut);font-size:.82rem;margin:4px 0 0}
+#prev{height:70px;border-radius:8px;display:none;margin-top:8px}
+.err{color:var(--pk);font-size:.9rem;min-height:1.3em;margin-top:10px}
+.act{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="hub">
+ <header><div class="logo" aria-hidden="true"></div><h1>Cube Yard</h1></header>
+ <p class="sub">Free browser games. No downloads, no sign-in.</p>
+ <div class="edbar" id="edbar" hidden>
+  <span>Edit mode. Changes save in this browser only. Use Export site to get the file you upload.</span>
+  <button class="btn" id="add">Add game</button>
+  <button class="btn alt" id="exp">Export site</button>
+ </div>
+ <div id="list" class="grid"></div>
+ <div id="empty" class="empty" hidden></div>
+</div>
+<div id="stage">
+ <div class="bar">
+  <button class="btn alt" id="back">Back to games</button>
+  <h2 id="gt"></h2>
+  <button class="btn alt" id="reload">Restart</button>
+  <button class="btn" id="fs">Fullscreen</button>
+ </div>
+ <iframe id="frame" title="Game" allow="fullscreen; gamepad; autoplay; pointer-lock" allowfullscreen sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms allow-modals"></iframe>
+</div>
+</div>
+
+<dialog id="dlg">
+ <h2 id="dt">Add game</h2>
+ <label for="f-name">Name</label><input type="text" id="f-name" maxlength="60">
+ <label for="f-desc">Short description</label><input type="text" id="f-desc" maxlength="120">
+ <label for="f-imgf">Cover image</label>
+ <div class="row"><input type="file" id="f-imgf" accept="image/*"><input type="text" id="f-imgu" placeholder="or paste an image link"></div>
+ <img id="prev" alt="Cover preview">
+ <label for="f-code">Game code (HTML)</label>
+ <textarea id="f-code" spellcheck="false" placeholder="Paste the full HTML of your game here"></textarea>
+ <div class="row" style="margin-top:6px"><input type="file" id="f-codef" accept=".html,.htm,text/html"><span class="hint">or load an .html file</span></div>
+ <label for="f-url">Or game link</label><input type="text" id="f-url" placeholder="games/my-game/index.html or https://…">
+ <p class="hint">Code wins if both are filled in. A link is useful for games with many files.</p>
+ <label for="f-ratio">Player shape</label>
+ <select id="f-ratio"><option>16/9</option><option>4/3</option><option>1/1</option><option>9/16</option></select>
+ <div class="err" id="err" role="alert"></div>
+ <div class="act"><button class="btn alt" id="cancel">Cancel</button><button class="btn" id="save">Save game</button></div>
+</dialog>
+
+<script type="application/json" id="data">[]</script>
+<script>
+const $=id=>document.getElementById(id),list=$('list'),hub=$('hub'),stage=$('stage'),frame=$('frame'),dlg=$('dlg');
+const edit=new URLSearchParams(location.search).has('edit');
+const tints=['#6a3df0','#e8236f','#0a8fb0','#c27a00','#2a9d5c'];
+let games=[],editing=null,img='';
+
+/* ---- storage (edit mode keeps a draft in this browser) ---- */
+const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('cube-yard',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function loadDraft(){try{const d=await db();return await new Promise(r=>{const q=d.transaction('k').objectStore('k').get('games');q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch(e){}}
+async function saveDraft(){try{const d=await db();d.transaction('k','readwrite').objectStore('k').put(games,'games')}catch(e){}}
+
+/* ---- hub ---- */
+function render(){
+ list.innerHTML='';
+ games.forEach((g,i)=>{
+  const w=document.createElement('div'),b=document.createElement('button');b.className='card';
+  let t;
+  if(g.img){t=document.createElement('img');t.src=g.img;t.alt='';t.loading='lazy'}
+  else{t=document.createElement('div');t.textContent=(g.name||'?').charAt(0).toUpperCase();t.style.background=tints[i%tints.length]}
+  t.className='thumb';
+  const c=document.createElement('div');c.className='cb';
+  const h=document.createElement('h2');h.textContent=g.name;
+  const p=document.createElement('p');p.textContent=g.desc||'';
+  c.append(h,p);b.append(t,c);b.onclick=()=>{location.hash=g.id};w.append(b);
+  if(edit){
+   const tl=document.createElement('div');tl.className='tools';
+   const e=document.createElement('button');e.className='btn alt sm';e.textContent='Edit';e.onclick=()=>openDlg(g);
+   const d=document.createElement('button');d.className='btn alt sm del';d.textContent='Delete';
+   d.onclick=()=>{if(d.dataset.s){games=games.filter(o=>o!==g);saveDraft();render()}else{d.dataset.s=1;d.textContent='Click again to delete';setTimeout(()=>{d.dataset.s='';d.textContent='Delete'},3000)}};
+   const u=document.createElement('button');u.className='btn alt sm';u.textContent='↑';u.title='Move earlier';u.setAttribute('aria-label','Move earlier');
+   u.onclick=()=>{if(i>0){[games[i-1],games[i]]=[games[i],games[i-1]];saveDraft();render()}};
+   tl.append(e,u,d);w.append(tl)}
+  list.append(w)});
+ const em=$('empty');em.hidden=games.length>0;
+ em.textContent=edit?'No games yet. Click Add game to paste your first one.':'No games yet. Check back soon.'}
+
+function play(g){
+ frame.removeAttribute('src');frame.removeAttribute('srcdoc');
+ frame.style.aspectRatio=g.ratio||'16/9';
+ frame.onload=()=>{try{frame.focus();frame.contentWindow.focus()}catch(e){}};
+ if(g.code)frame.srcdoc=g.code;else frame.src=g.url}
+function route(){
+ const g=games.find(o=>o.id===location.hash.slice(1));
+ if(!g){frame.removeAttribute('src');frame.removeAttribute('srcdoc');stage.style.display='none';hub.style.display='block';document.title='Cube Yard – HTML5 Games';return}
+ hub.style.display='none';stage.style.display='block';$('gt').textContent=g.name;document.title=g.name+' – Cube Yard';
+ play(g);window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+$('back').onclick=()=>{location.hash=''};
+$('reload').onclick=()=>{const g=games.find(o=>o.id===location.hash.slice(1));if(g)play(g)};
+$('fs').onclick=()=>{(frame.requestFullscreen||frame.webkitRequestFullscreen||function(){}).call(frame)};
+
+/* ---- editor ---- */
+function showPrev(){const p=$('prev');if(img){p.src=img;p.style.display='block'}else p.style.display='none'}
+function openDlg(g){
+ editing=g||null;$('dt').textContent=g?'Edit game':'Add game';$('err').textContent='';
+ $('f-name').value=g?g.name:'';$('f-desc').value=g?g.desc||'':'';
+ img=g?g.img||'':'';$('f-imgu').value=/^https?:/.test(img)?img:'';$('f-imgf').value='';showPrev();
+ $('f-code').value=g?g.code||'':'';$('f-codef').value='';$('f-url').value=g?g.url||'':'';
+ $('f-ratio').value=g?g.ratio||'16/9':'16/9';dlg.showModal()}
+$('add').onclick=()=>openDlg();
+$('cancel').onclick=()=>dlg.close();
+$('f-imgf').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();
+ i.onload=()=>{const s=Math.min(1,640/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.82);$('f-imgu').value='';showPrev()};
+ i.onerror=()=>{$('err').textContent='That file could not be read as an image.'};i.src=URL.createObjectURL(f)};
+$('f-imgu').oninput=e=>{img=e.target.value.trim();showPrev()};
+$('f-codef').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('f-code').value=r.result;if(!$('f-name').value)$('f-name').value=f.name.replace(/\.html?$/i,'')};r.readAsText(f)};
+$('save').onclick=()=>{
+ const name=$('f-name').value.trim(),code=$('f-code').value.trim(),url=$('f-url').value.trim();
+ if(!name){$('err').textContent='Add a name for the game.';return}
+ if(!code&&!url){$('err').textContent='Paste the game code or add a game link.';return}
+ const g=editing||{id:Math.random().toString(36).slice(2,8)};
+ Object.assign(g,{name,desc:$('f-desc').value.trim(),img,code,url,ratio:$('f-ratio').value});
+ if(!editing)games.push(g);
+ saveDraft();render();dlg.close()};
+
+/* ---- export: bakes the games into a copy of this page ---- */
+$('exp').onclick=()=>{
+ const d=document.documentElement.cloneNode(true);
+ d.querySelector('#data').textContent=JSON.stringify(games).replace(/</g,'\\u003c');
+ d.querySelector('#list').innerHTML='';
+ ['#hub','#stage','#frame'].forEach(s=>{const e=d.querySelector(s);['style','src','srcdoc'].forEach(a=>e.removeAttribute(a))});
+ d.querySelector('#edbar').setAttribute('hidden','');d.querySelector('#empty').setAttribute('hidden','');
+ d.querySelector('#dlg').removeAttribute('open');d.querySelector('title').textContent='Cube Yard – HTML5 Games';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>\n'+d.outerHTML],{type:'text/html'}));a.download='index.html';a.click()};
+
+/* ---- start ---- */
+(async()=>{
+ try{games=JSON.parse($('data').textContent)||[]}catch(e){games=[]}
+ if(edit){$('edbar').hidden=false;const dr=await loadDraft();if(Array.isArray(dr))games=dr}
+ render();route()})();
+</script>
+</body>
+</html>
